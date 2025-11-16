@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Dustbin Monitor</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Smart Dustbin Status</h1>
+
+        <div class="dustbin">
+            <div class="fill" id="fill"></div>
+        </div>
+
+        <h2 id="status" class="status">Loading...</h2>
+        <p class="details">
+            Distance: <span id="distance">--</span> cm
+            <br>
+            Fill Level: <span id="percent">--</span>%
+        </p>
+    </div>
+
+    <script>
+        function updateData() {
+            fetch('/sensor')
+                .then(response => response.json())
+                .then(data => {
+                    let fillPercent = data.fill;
+                    let distance = data.distance;
+
+                    document.getElementById("fill").style.height = fillPercent + "%";
+                    document.getElementById("percent").innerText = fillPercent.toFixed(2);
+                    document.getElementById("distance").innerText = distance;
+
+                    if (fillPercent >= 80) {
+                        document.getElementById("status").innerText = "?? DUSTBIN FULL!";
+                        document.getElementById("status").style.color = "#ff3b3b";
+                    } else {
+                        document.getElementById("status").innerText = "?? NOT FULL";
+                        document.getElementById("status").style.color = "#00cc66";
+                    }
+                });
+        }
+
+        setInterval(updateData, 1000);
+        updateData();
+    </script>
+
+</body>
+</html>
